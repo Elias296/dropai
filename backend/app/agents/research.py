@@ -9,6 +9,7 @@ from ..integrations import marketplaces
 from ..integrations.cj import CJClient
 from ..integrations.public_data import google_daily_trends, to_eur, wikipedia_interest
 from ..integrations.registry import is_configured
+from ..llm import generate_json
 from ..models import Product, Supplier, SupplierOffer, Trend, utcnow
 from ..services.compliance import check_product
 from ..services.scoring import PROFILES, score_product
@@ -72,6 +73,18 @@ def enrich(ctx, p: Product) -> Product:
     return p
 
 
+def _english_query(ctx, keyword: str) -> str | None:
+    """CJ's catalogue is English only; translate a search term with the local model."""
+    data, provider = generate_json(
+        ctx.session, "You translate e-commerce search terms into short English product search queries.",
+        f'Search term: "{keyword}"\nReturn {{"query": "<English product search query, 1-4 words>"}}.', max_tokens=60)
+    query = str((data or {}).get("query") or "").strip()
+    if not query or query.lower() == keyword.lower():
+        return None
+    ctx.used(provider)
+    return query
+
+
 def _cj_import(ctx, keyword: str, limit: int) -> list[Product]:
     session, cfg = ctx.session, ctx.cfg
     cj = CJClient(session)
@@ -83,7 +96,13 @@ def _cj_import(ctx, keyword: str, limit: int) -> list[Product]:
         session.refresh(sup)
     created = []
     dest = cfg["markets"][0]
-    for item in cj.search(keyword, size=limit)[:limit]:
+    items = cj.search(keyword, size=limit)
+    if not items:
+        english = _english_query(ctx, keyword)
+        if english:
+            ctx.log(f'Keine Treffer für "{keyword}", suche auf Englisch: "{english}"')
+            items = cj.search(english, size=limit)
+    for item in items[:limit]:
         if session.exec(select(Product).where(Product.source == "cj", Product.source_id == item["pid"])).first():
             continue
         detail = cj.product(item["pid"])
