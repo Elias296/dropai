@@ -18,3 +18,7 @@ backend/data/
 !.env.example
 .claude/
 *.log
+
+# Local tool state
+.omc/
+.mcp.json
