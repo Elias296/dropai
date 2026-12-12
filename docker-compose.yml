@@ -1,0 +1,61 @@
+# DropAI mit Docker. Ungetestet – siehe README, Abschnitt "Docker".
+# Start:                    docker compose up -d --build
+# Mit lokaler KI (Ollama):  docker compose --profile ai up -d --build
+# Mit n8n:                  docker compose --profile n8n up -d --build
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DROPAI_DATA_DIR: /data
+      DROPAI_CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - dropai-data:/data
+    # Nur auf diesem Rechner erreichbar. Für Webhooks einen HTTPS-Tunnel/Reverse-Proxy davorsetzen
+    # und DROPAI_API_TOKEN setzen.
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        DROPAI_BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  # Optionale lokale KI. Modell danach einmalig laden, z. B.:
+  #   docker compose exec ollama ollama pull llama3.2:3b   (ca. 2 GB)
+  # und im Dashboard unter Einstellungen → Lokale KI die Adresse http://ollama:11434 eintragen.
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    restart: unless-stopped
+
+  # Optionale Workflow-Automatisierung. Beispiel-Workflows liegen in ./n8n/workflows.
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    profiles: ["n8n"]
+    environment:
+      GENERIC_TIMEZONE: Europe/Berlin
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    ports:
+      - "127.0.0.1:5678:5678"
+    restart: unless-stopped
+
+volumes:
+  dropai-data:
+  ollama-models:
+  n8n-data:

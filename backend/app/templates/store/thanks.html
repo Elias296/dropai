@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Danke | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:640px;padding-top:48px;text-align:center">
+  <div style="font-size:56px">✓</div>
+  <h1>Danke für deine Bestellung!</h1>
+  {% if order %}<p>Bestellnummer <strong>{{ order.number }}</strong> · {{ '%.2f' | format(order.total) | replace('.', ',') }} €</p>
+  {% if order.is_simulated %}<p class="notice">Dies war eine Test-Bestellung im Simulations-/Vorschaumodus. Es wurde nichts berechnet.</p>{% endif %}
+  <p class="small">Du erhältst eine Bestätigung per E-Mail. Die Sendungsnummer schicken wir dir, sobald dein Paket unterwegs ist.</p>
+  <a class="btn" href="{{ base }}/track?number={{ order.number }}">Bestellung verfolgen</a>{% endif %}
+</div>
+{% endblock %}

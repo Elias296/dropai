@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block title %}Kontakt | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:640px;padding-top:32px">
+  <h1>Kontakt</h1>
+  {% if sent %}<p class="card" style="padding:18px">Danke! Deine Nachricht ist angekommen. Wir antworten per E-Mail.</p>{% else %}
+  <form method="post" class="card" style="padding:20px">
+    <label for="name">Name</label><input id="name" name="name" autocomplete="name">
+    <label for="email">E-Mail</label><input id="email" name="email" type="email" required autocomplete="email">
+    <label for="order_number">Bestellnummer (optional)</label><input id="order_number" name="order_number">
+    <label for="message">Nachricht</label><textarea id="message" name="message" rows="6" required maxlength="5000"></textarea>
+    <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="small">Wir verwenden deine Angaben nur zur Bearbeitung der Anfrage (siehe <a href="{{ base }}/page/privacy">Datenschutz</a>).</p>
+    <button class="btn" style="width:100%">Nachricht senden</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

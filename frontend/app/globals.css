@@ -1,0 +1,235 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* SF Pro on macOS; Inter (closest open match) everywhere else. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* DropAI signal colours */
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-live: var(--live);
+  --color-sim: var(--sim);
+  --color-danger: var(--danger);
+  --color-panel: var(--panel);
+  --color-primary-fill: var(--primary-fill);
+  --color-danger-fill: var(--danger-fill);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* One theme: black glass, after macOS dark mode and its translucent materials.
+   Surfaces are tinted white at low alpha so the ambient light behind them shows through. */
+:root,
+.dark {
+  --background: #000000;
+  --foreground: #f2f2f7;
+  --panel: rgb(255 255 255 / 0.06);
+  --card: rgb(255 255 255 / 0.045);
+  --card-foreground: #f2f2f7;
+  --popover: rgb(30 30 32 / 0.78);
+  --popover-foreground: #f2f2f7;
+  /* macOS dark-mode system colours */
+  --primary: #0a84ff;
+  --primary-foreground: #ffffff;
+  /* darker fills for solid buttons so white labels reach 4.5:1 (#0a84ff only gives 3.65:1) */
+  --primary-fill: #0071e3;
+  --danger-fill: #d70015;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f2f2f7;
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-foreground: #98989f;
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #ffffff;
+  --destructive: #ff453a;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #0a84ff;
+  --signal: #ff9f0a;
+  --signal-foreground: #241500;
+  --live: #30d158;
+  --sim: #bf5af2;
+  --danger: #ff453a;
+  /* chart pair validated on the black glass surface (dataviz validator: all checks pass) */
+  --chart-1: #0a84ff;
+  --chart-2: #2db84f;
+  --chart-3: #ff9f0a;
+  --chart-4: #ff453a;
+  --chart-5: #98989f;
+  --radius: 0.75rem;
+  --sidebar: rgb(255 255 255 / 0.04);
+  --sidebar-foreground: #ebebf0;
+  --sidebar-primary: #0a84ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(255 255 255 / 0.1);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-ring: #0a84ff;
+  /* glass material */
+  --glass-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.015);
+  --glass-shadow: 0 12px 40px -14px rgb(0 0 0 / 0.75);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    background: #000;
+  }
+  body {
+    @apply text-foreground antialiased;
+    background: transparent;
+    letter-spacing: -0.006em;
+  }
+  /* Ambient light behind the glass: faint blue and indigo glows on pure black. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(70rem 42rem at 8% -12%, rgb(10 132 255 / 0.16), transparent 62%),
+      radial-gradient(52rem 34rem at 96% 4%, rgb(100 210 255 / 0.07), transparent 60%),
+      radial-gradient(64rem 40rem at 58% 112%, rgb(94 92 230 / 0.1), transparent 62%),
+      #000;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  ::selection {
+    background: rgb(10 132 255 / 0.45);
+  }
+  /* thin overlay-style scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+}
+
+/* Glass panel for in-flow surfaces (cards, KPI tiles, sidebar). Only the fixed ambient light sits behind
+   them, so a backdrop blur would look identical and cost one compositor layer per card: translucency and
+   the rim highlight carry the look. Layers that content scrolls under use glass-thick instead. */
+@utility glass {
+  background-color: var(--card);
+  box-shadow: var(--glass-rim), var(--glass-shadow);
+}
+
+/* Thicker glass for things that float above content: toolbar capsules, menus, dialogs. */
+@utility glass-thick {
+  background-color: rgb(28 28 30 / 0.62);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 16px 48px -16px rgb(0 0 0 / 0.85);
+}
+
+/* Floating layers from the UI kit get the same thick material. Unlayered so it always applies. */
+[data-slot="dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"],
+[data-slot="tooltip-content"] {
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 24px 64px -20px rgb(0 0 0 / 0.9);
+}
+[data-slot="dialog-content"] {
+  border-radius: 1.25rem;
+}
+/* Side panels float like macOS inspectors: inset from the window edge, fully rounded. */
+@media (min-width: 640px) {
+  [data-slot="sheet-content"][data-side="right"],
+  [data-slot="sheet-content"][data-side="left"] {
+    top: 0.625rem;
+    bottom: 0.625rem;
+    height: auto;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 1.25rem;
+  }
+  [data-slot="sheet-content"][data-side="right"] {
+    right: 0.625rem;
+  }
+  [data-slot="sheet-content"][data-side="left"] {
+    left: 0.625rem;
+  }
+}
+[data-slot="dialog-overlay"],
+[data-slot="sheet-overlay"] {
+  background-color: rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+[data-sonner-toast] {
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+}
+
+/* Simulated data is hatched like a test print, everywhere it appears. */
+@utility sim-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--sim) 9%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+@utility sim-edge {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--sim) 75%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

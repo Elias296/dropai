@@ -1,0 +1,13 @@
+{% extends "store/base.html" %}
+{% block title %}{{ title }} | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:780px;padding-top:32px">
+  <h1>{{ title }}</h1>
+  {% if draft %}<p class="notice">{{ notice or 'Entwurf – noch nicht rechtlich geprüft.' }}</p>{% endif %}
+  {% if faq %}
+    {% for item in faq %}<details class="card" style="padding:16px 18px;margin:10px 0"><summary style="font-weight:700;cursor:pointer">{{ item.q }}</summary><p style="margin:10px 0 0;color:var(--muted)">{{ item.a }}</p></details>{% endfor %}
+  {% else %}
+    <div style="white-space:pre-line">{{ text }}</div>
+  {% endif %}
+</div>
+{% endblock %}

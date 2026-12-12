@@ -1,0 +1,80 @@
+{
+  "name": "DropAI – Morgen-Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Täglich 8 Uhr",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/agents/manager/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer DEIN_DROPAI_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"task\": \"briefing\", \"params\": {}}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "Briefing erstellen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "summary",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.summary }}\n\n{{ ($json.output.todo || []).map((t, i) => (i + 1) + '. ' + t).join('\\n') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Text aufbereiten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "Täglich 8 Uhr": {
+      "main": [[{ "node": "Briefing erstellen", "type": "main", "index": 0 }]]
+    },
+    "Briefing erstellen": {
+      "main": [[{ "node": "Text aufbereiten", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "note": "Hänge an 'Text aufbereiten' deinen eigenen Benachrichtigungs-Knoten an (E-Mail, Telegram, ntfy …). Ohne DROPAI_API_TOKEN den Authorization-Header entfernen."
+  }
+}

@@ -1,0 +1,54 @@
+{% extends "store/base.html" %}
+{% block title %}Warenkorb | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:28px;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
+  <div>
+    <h1>Warenkorb</h1>
+    <div id="lines"></div>
+    <p id="empty" class="small" style="display:none">Dein Warenkorb ist leer. <a href="{{ base }}/">Weiter einkaufen</a></p>
+  </div>
+  <form id="checkout" class="card" style="padding:22px" onsubmit="return submitOrder(event)">
+    <h2 style="margin-top:0">Kasse</h2>
+    <label for="name">Vor- und Nachname</label><input id="name" required autocomplete="name">
+    <label for="email">E-Mail</label><input id="email" type="email" required autocomplete="email">
+    <label for="line1">Straße und Hausnummer</label><input id="line1" required autocomplete="address-line1">
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:10px">
+      <div><label for="zip">PLZ</label><input id="zip" required autocomplete="postal-code"></div>
+      <div><label for="city">Ort</label><input id="city" required autocomplete="address-level2"></div>
+    </div>
+    <label for="country">Land</label>
+    <select id="country">{% for m in markets %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select>
+    <div style="margin:18px 0;border-top:1px solid var(--border);padding-top:14px">
+      <div style="display:flex;justify-content:space-between"><span>Zwischensumme</span><span id="sub">0,00 €</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Versand</span><span>{% if shipping_charged %}{{ '%.2f' | format(shipping_charged) | replace('.', ',') }} €{% else %}0,00 €{% endif %}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-top:6px"><span>Gesamt</span><span id="total">0,00 €</span></div>
+      <p class="small" style="margin:4px 0 0">{% if kleinunternehmer %}Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.{% else %}inkl. gesetzl. Umsatzsteuer{% endif %}</p>
+    </div>
+    <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="terms" style="width:auto;margin-top:4px" required> <span>Ich habe die <a href="{{ base }}/page/terms" target="_blank">AGB</a> gelesen und akzeptiere sie. Die <a href="{{ base }}/page/withdrawal" target="_blank">Widerrufsbelehrung</a> habe ich zur Kenntnis genommen.</span></label>
+    <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="privacy" style="width:auto;margin-top:4px" required> <span>Ich habe die <a href="{{ base }}/page/privacy" target="_blank">Datenschutzerklärung</a> gelesen.</span></label>
+    <p id="err" style="color:#b91c1c;display:none"></p>
+    <button class="btn" id="buy" style="width:100%;margin-top:14px" type="submit">Zahlungspflichtig bestellen</button>
+    {% if simulation or preview %}<p class="small" style="text-align:center">Test-Bestellung: es wird nichts berechnet.</p>{% endif %}
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+const SHIP={{ shipping_charged }};
+const eur=v=>v.toFixed(2).replace(".",",")+" €";
+function render(){const c=getCart();const el=document.getElementById("lines");el.innerHTML="";let sub=0;
+ c.forEach((i,idx)=>{sub+=i.price*i.qty;const row=document.createElement("div");row.className="card";row.style.cssText="display:flex;gap:14px;align-items:center;padding:12px;margin:10px 0";
+  row.innerHTML=`<img src="${i.img||""}" alt="" style="width:72px;height:72px;object-fit:contain;background:#fff;border-radius:10px"><div style="flex:1"><div style="font-weight:600"></div><div class="small">${eur(i.price)}</div></div>`;
+  row.querySelector("div div").textContent=i.title;
+  const q=document.createElement("input");q.type="number";q.min=0;q.max=10;q.value=i.qty;q.style.width="70px";q.onchange=()=>{const v=parseInt(q.value||"0");const cc=getCart();if(v<=0){cc.splice(idx,1)}else{cc[idx].qty=Math.min(10,v)}setCart(cc);render()};
+  row.appendChild(q);el.appendChild(row)});
+ document.getElementById("empty").style.display=c.length?"none":"block";document.getElementById("buy").disabled=!c.length;
+ document.getElementById("sub").textContent=eur(sub);document.getElementById("total").textContent=eur(sub+(c.length?SHIP:0))}
+async function submitOrder(e){e.preventDefault();const err=document.getElementById("err");err.style.display="none";const btn=document.getElementById("buy");btn.disabled=true;
+ const v=id=>document.getElementById(id).value.trim();
+ const body={items:getCart().map(i=>({slug:i.slug,qty:i.qty})),accept_terms:document.getElementById("terms").checked,accept_privacy:document.getElementById("privacy").checked,utm:utm(),
+  customer:{name:v("name"),email:v("email"),country:v("country"),address:{line1:v("line1"),zip:v("zip"),city:v("city")}}};
+ try{const r=await fetch(BASE+"/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();
+  if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Bestellung fehlgeschlagen");setCart([]);location.href=d.redirect}
+ catch(ex){err.textContent=ex.message;err.style.display="block";btn.disabled=false}return false}
+render();
+</script>{% endblock %}

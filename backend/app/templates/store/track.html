@@ -1,0 +1,20 @@
+{% extends "store/base.html" %}
+{% block title %}Bestellung verfolgen | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:640px;padding-top:32px">
+  <h1>Bestellung verfolgen</h1>
+  <form method="get" class="card" style="padding:20px">
+    <label for="number">Bestellnummer</label><input id="number" name="number" value="{{ number }}" placeholder="DA-…" required>
+    <label for="email">E-Mail der Bestellung</label><input id="email" name="email" type="email" value="{{ email }}" required>
+    <button class="btn" style="margin-top:16px;width:100%">Status anzeigen</button>
+  </form>
+  {% if result == 'notfound' %}<p class="notice" style="margin-top:16px">Keine Bestellung mit dieser Kombination gefunden.</p>
+  {% elif result %}
+  <div class="card" style="padding:20px;margin-top:16px">
+    <p><strong>Status:</strong> {{ {'new':'Eingegangen','forwarded':'In Bearbeitung beim Versandlager','shipped':'Versendet','delivered':'Zugestellt','refunded':'Erstattet','cancelled':'Storniert','returned':'Retoure'}.get(result.status, result.status) }}</p>
+    {% if result.tracking_number %}<p><strong>Sendungsnummer:</strong> {{ result.tracking_number }} {% if result.carrier %}({{ result.carrier }}){% endif %}</p>{% endif %}
+    {% if result.tracking_status %}<p><strong>Letzter Stand:</strong> {{ result.tracking_status }}</p>{% endif %}
+    {% if result.delivery_days_max %}<p class="small">Lieferzeit laut Lieferant: {{ result.delivery_days_min }}–{{ result.delivery_days_max }} Werktage ab Versand. Ein genaues Datum können wir nicht zusagen.</p>{% endif %}
+  </div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "store/base.html" %}
+{% block content %}
+<section style="padding:64px 0 40px;background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 9%,var(--bg)),var(--bg))">
+  <div class="wrap" style="display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center">
+    <div>
+      <p class="small" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--primary)">{{ brand.tagline }}</p>
+      <h1 style="font-size:clamp(32px,5vw,52px);line-height:1.08;margin:8px 0 16px;letter-spacing:-.02em">{{ store.pages.get('hero_headline', store.name) }}</h1>
+      <p style="font-size:18px;color:var(--muted);max-width:520px">{{ store.pages.get('hero_subline', '') }}</p>
+      <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+        <a class="btn" href="#produkte">Produkte ansehen</a>
+        <a class="btn secondary" href="{{ base }}/page/shipping">Versand & Lieferzeiten</a>
+      </div>
+    </div>
+    {% if products %}<div class="card hide-sm" style="padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      {% for p in products[:4] %}<div style="aspect-ratio:1;background:#fff;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+        {% if p.images %}<img src="{{ p.images[0] }}" alt="{{ p.title }}" style="object-fit:contain;width:100%;height:100%">{% endif %}</div>{% endfor %}
+    </div>{% endif %}
+  </div>
+</section>
+<section class="wrap" id="produkte" style="padding-top:24px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+    <a class="chip {% if not active_category %}on{% endif %}" href="{{ base }}/">Alle</a>
+    {% for c in categories %}<a class="chip {% if active_category == c %}on{% endif %}" href="{{ base }}/?category={{ c | urlencode }}">{{ c }}</a>{% endfor %}
+  </div>
+  {% if not products %}<p class="small">Noch keine Produkte veröffentlicht.</p>{% endif %}
+  <div class="grid">
+    {% for p in products %}
+    <a class="card pcard" href="{{ base }}/p/{{ p.slug }}">
+      <div class="img">{% if p.images %}<img loading="lazy" src="{{ p.images[0] }}" alt="{{ p.title }}">{% endif %}</div>
+      <div class="body"><h3>{{ p.title }}</h3><div class="price">{{ '%.2f' | format(p.price) | replace('.', ',') }} €</div>
+      <div class="small">{{ p.category }}</div></div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<section class="wrap" style="margin-top:56px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div class="card" style="padding:20px"><strong>Transparente Lieferzeiten</strong><p class="small">Jede Produktseite nennt die Lieferzeit laut Lieferant.</p></div>
+  <div class="card" style="padding:20px"><strong>14 Tage Widerrufsrecht</strong><p class="small">Gesetzliches Widerrufsrecht für Verbraucher:innen in der EU.</p></div>
+  <div class="card" style="padding:20px"><strong>Persönlicher Support</strong><p class="small">Antwort per E-Mail – <a href="{{ base }}/contact">Kontakt</a>.</p></div>
+</section>
+{% endblock %}

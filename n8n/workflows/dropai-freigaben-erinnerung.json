@@ -1,0 +1,118 @@
+{
+  "name": "DropAI – Erinnerung an offene Freigaben",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "name": "Alle 30 Minuten",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://backend:8000/api/actions?status=pending",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer DEIN_DROPAI_API_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Offene Freigaben abrufen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "actions",
+        "options": {}
+      },
+      "name": "Zusammenfassen",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "has-pending",
+              "leftValue": "={{ $json.actions.filter(a => a && a.id).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Gibt es welche?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "text",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.actions.filter(a => a && a.id).length }} DropAI-Aktion(en) warten auf deine Freigabe:\n{{ $json.actions.filter(a => a && a.id).map(a => '- ' + a.title + ' (Risiko ' + a.risk + ')').join('\\n') }}\n\nFreigeben im Dashboard unter Automatisierungen."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Nachricht vorbereiten",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [960, -80]
+    }
+  ],
+  "connections": {
+    "Alle 30 Minuten": {
+      "main": [[{ "node": "Offene Freigaben abrufen", "type": "main", "index": 0 }]]
+    },
+    "Offene Freigaben abrufen": {
+      "main": [[{ "node": "Zusammenfassen", "type": "main", "index": 0 }]]
+    },
+    "Zusammenfassen": {
+      "main": [[{ "node": "Gibt es welche?", "type": "main", "index": 0 }]]
+    },
+    "Gibt es welche?": {
+      "main": [[{ "node": "Nachricht vorbereiten", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "note": "Nur lesend: Der Workflow gibt nichts frei. Freigaben passieren bewusst ausschließlich im Dashboard. Hänge an 'Nachricht vorbereiten' deinen Benachrichtigungs-Knoten an."
+  }
+}

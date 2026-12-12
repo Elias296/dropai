@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block title %}Bewertung abgeben | {{ store.name }}{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:640px;padding-top:32px">
+  <h1>Bewertung abgeben</h1>
+  {% if sent %}<p class="card" style="padding:18px">Danke für deine ehrliche Bewertung!</p>{% else %}
+  <p class="small">Nur für zugestellte Bestellungen. Jede Bewertung wird unabhängig von der Sternezahl veröffentlicht (außer Spam/Beleidigungen).</p>
+  <form method="post" class="card" style="padding:20px">
+    <label for="order">Bestellnummer</label><input id="order" name="order" value="{{ order_number }}" required>
+    <label for="email">E-Mail der Bestellung</label><input id="email" name="email" type="email" required>
+    <label for="rating">Sterne</label><select id="rating" name="rating">{% for i in [5,4,3,2,1] %}<option value="{{ i }}">{{ i }} ★</option>{% endfor %}</select>
+    <label for="author">Anzeigename (optional)</label><input id="author" name="author" maxlength="60">
+    <label for="text">Deine Erfahrung</label><textarea id="text" name="text" rows="5" maxlength="2000"></textarea>
+    <button class="btn" style="width:100%;margin-top:14px">Bewertung senden</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "store/base.html" %}
+{% block title %}{{ sp.seo_title or sp.title }} | {{ store.name }}{% endblock %}
+{% block description %}{{ sp.seo_description }}{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:28px;display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <div>
+    <div class="card" style="aspect-ratio:1;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center">
+      {% if sp.images %}<img id="main-img" src="{{ sp.images[0] }}" alt="{{ sp.title }}" style="object-fit:contain;width:100%;height:100%">{% endif %}
+    </div>
+    {% if sp.images|length > 1 %}<div style="display:flex;gap:10px;margin-top:12px;overflow-x:auto">
+      {% for img in sp.images[:6] %}<button onclick="document.getElementById('main-img').src='{{ img }}'" style="border:1px solid var(--border);border-radius:10px;padding:0;background:#fff;width:72px;height:72px;flex:none;cursor:pointer;overflow:hidden"><img src="{{ img }}" alt="" style="object-fit:contain;width:100%;height:100%"></button>{% endfor %}
+    </div>{% endif %}
+  </div>
+  <div>
+    <p class="small"><a href="{{ base }}/">Shop</a> / {{ sp.category }}</p>
+    <h1 style="font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:6px 0 10px">{{ sp.title }}</h1>
+    {% if avg %}<p class="small">★ {{ avg }} von 5 · {{ reviews|length }} verifizierte Bewertung{{ 'en' if reviews|length != 1 }}</p>{% endif %}
+    <div class="price" style="font-size:30px;margin:14px 0 2px">{{ '%.2f' | format(sp.price) | replace('.', ',') }} €</div>
+    <p class="small" style="margin:0">{% if kleinunternehmer %}Kein USt.-Ausweis gem. § 19 UStG{% else %}inkl. USt.{% endif %},
+      {% if shipping_charged %}zzgl. {{ '%.2f' | format(shipping_charged) | replace('.', ',') }} € <a href="{{ base }}/page/shipping">Versand</a>{% else %}<a href="{{ base }}/page/shipping">versandkostenfrei</a>{% endif %}</p>
+    <p style="margin:14px 0"><strong>Lieferzeit:</strong> {% if delivery_days %}ca. {{ delivery_days }} Werktage (Angabe des Lieferanten){% else %}wird nach Bestellung mitgeteilt{% endif %}</p>
+    <div style="display:flex;gap:10px;align-items:center;margin:18px 0">
+      <input id="qty" type="number" min="1" max="10" value="1" style="width:84px">
+      <button class="btn" style="flex:1" onclick="addToCart()">In den Warenkorb</button>
+    </div>
+    <p id="added" class="small" style="display:none;color:var(--primary);font-weight:700">✓ Hinzugefügt – <a href="{{ base }}/cart">zum Warenkorb</a></p>
+    <ul style="padding-left:20px">{% for b in sp.bullets %}<li style="margin:6px 0">{{ b }}</li>{% endfor %}</ul>
+    <div style="white-space:pre-line;color:var(--muted)">{{ sp.description }}</div>
+  </div>
+</div>
+<section class="wrap" style="margin-top:48px">
+  <h2>Bewertungen</h2>
+  {% if not reviews %}<p class="small">Noch keine Bewertungen. Bewertungen können nur Käufer:innen nach Zustellung abgeben.</p>{% endif %}
+  {% for r in reviews %}<div class="card" style="padding:16px;margin:10px 0"><strong>{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</strong> <span class="small">· {{ r.author }} · verifizierter Kauf</span><p style="margin:8px 0 0">{{ r.text }}</p></div>{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+function addToCart(){const q=Math.max(1,Math.min(10,parseInt(document.getElementById("qty").value||"1")));const c=getCart();
+ const i=c.find(x=>x.slug==="{{ sp.slug }}");if(i){i.qty=Math.min(10,i.qty+q)}else{c.push({slug:"{{ sp.slug }}",title:{{ sp.title | tojson }},price:{{ sp.price }},img:{{ (sp.images[0] if sp.images else '') | tojson }},qty:q})}
+ setCart(c);track("add_to_cart");document.getElementById("added").style.display="block"}
+</script>{% endblock %}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="{{ store.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ store.name }} – {{ brand.tagline or store.niche }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ store.pages.get('hero_subline', '') }}{% endblock %}">
+{% if preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
+<style>
+:root{--primary:{{ pal.primary or '#111' }};--on-primary:{{ pal.primary_contrast or '#fff' }};--accent:{{ pal.accent or '#f59e0b' }};
+--bg:{{ pal.background or '#fafafa' }};--surface:{{ pal.surface or '#fff' }};--text:{{ pal.text or '#111' }};--muted:{{ pal.muted or '#666' }};--border:{{ pal.border or '#e5e5e5' }};}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:{{ brand.font or 'system-ui, sans-serif' }};background:var(--bg);color:var(--text);line-height:1.55}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.banner{background:#7c2d12;color:#fff;font-size:13px;text-align:center;padding:8px 12px}
+.banner.sim{background:#1e3a8a}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:16px;height:68px}
+.nav .logo img{height:40px;width:auto}
+.nav .links{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.nav .links a{text-decoration:none;color:var(--muted)}.nav .links a:hover{color:var(--text)}
+.cart-btn{background:var(--primary);color:var(--on-primary);border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--primary);color:var(--on-primary);border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.pcard{overflow:hidden;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 12px 30px -12px rgba(0,0,0,.18)}
+.pcard .img{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pcard .img img{width:100%;height:100%;object-fit:contain}
+.pcard .body{padding:14px 16px 18px}.pcard h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.price{font-weight:800;font-size:18px}.small{font-size:13px;color:var(--muted)}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none;background:var(--surface)}
+.chip.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#fff;color:#111}
+label{font-size:14px;font-weight:600;display:block;margin:12px 0 6px}
+footer{margin-top:72px;border-top:1px solid var(--border);padding:36px 0;font-size:14px;color:var(--muted)}
+footer .cols{display:flex;flex-wrap:wrap;gap:12px 24px}
+.notice{border:1px dashed #b45309;background:#fffbeb;color:#78350f;border-radius:12px;padding:12px 14px;font-size:14px}
+@media (max-width:720px){.nav .links{display:none}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+{% if simulation %}<div class="banner sim">SIMULATIONSMODUS – Bestellungen sind Tests, es wird nichts berechnet oder versendet.</div>
+{% elif preview %}<div class="banner">VORSCHAU – dieser Shop ist noch nicht veröffentlicht.</div>{% endif %}
+<header><div class="wrap nav">
+  <a class="logo" href="{{ base }}/"><img src="data:image/svg+xml;charset=utf-8,{{ brand.logo_svg | urlencode }}" alt="{{ store.name }} Startseite"></a>
+  <nav class="links">
+    {% for c in categories[:4] %}<a href="{{ base }}/?category={{ c | urlencode }}">{{ c }}</a>{% endfor %}
+    <a href="{{ base }}/page/faq">FAQ</a><a href="{{ base }}/track">Bestellung verfolgen</a>
+  </nav>
+  <a class="cart-btn" href="{{ base }}/cart">Warenkorb (<span data-cart-count>0</span>)</a>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+<footer><div class="wrap">
+  <div class="cols">
+    {% for key, label in legal_pages.items() %}<a href="{{ base }}/page/{{ key }}">{{ label }}</a>{% endfor %}
+    <a href="{{ base }}/page/faq">FAQ</a><a href="{{ base }}/page/about">Über uns</a>
+    <a href="{{ base }}/contact">Kontakt</a><a href="{{ base }}/track">Sendungsverfolgung</a>
+  </div>
+  <p style="margin-top:18px">© {{ store.name }} · Alle Preise in {{ store.currency }}{% if kleinunternehmer %}, gemäß § 19 UStG wird keine Umsatzsteuer berechnet{% else %} inkl. gesetzl. USt.{% endif %}. Dieser Shop nutzt keine Tracking-Cookies.</p>
+</div></footer>
+<script>
+const BASE = "{{ base }}";
+const CART_KEY = "dropai-cart-" + "{{ store.slug }}";
+function getCart(){try{return JSON.parse(localStorage.getItem(CART_KEY)||"[]")}catch(e){return []}}
+function setCart(c){localStorage.setItem(CART_KEY,JSON.stringify(c));updateCount()}
+function updateCount(){const n=getCart().reduce((s,i)=>s+i.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n)}
+function utm(){const p=new URLSearchParams(location.search);const o={};["utm_source","utm_medium","utm_campaign","utm_content"].forEach(k=>{if(p.get(k))o[k]=p.get(k)});
+ if(Object.keys(o).length){sessionStorage.setItem("dropai-utm",JSON.stringify(o));return o}try{return JSON.parse(sessionStorage.getItem("dropai-utm")||"{}")}catch(e){return {}}}
+function track(event){const ref=document.referrer;const entry=!ref||new URL(ref).host!==location.host;
+ fetch(BASE+"/api/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event,path:location.pathname,entry:event==="pageview"&&entry,utm:utm()})}).catch(()=>{})}
+updateCount();track("pageview");
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

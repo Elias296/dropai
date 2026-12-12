@@ -1,0 +1,20 @@
+# Dependencies and builds
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# Local data, keys and settings: never publish
+backend/data/
+*.db
+*.sqlite*
+.secret_key
+.env
+.env.*
+!.env.example
+.claude/
+*.log
