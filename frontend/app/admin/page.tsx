@@ -29,10 +29,7 @@ export default function AdminPage() {
   const [filter, setFilter] = useState<Profile["status"] | "all">("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const rows = await fetchProfiles();
-    setRows(rows);
-  }, []);
+  const load = useCallback(() => fetchProfiles().then(setRows), []);
 
   useEffect(() => {
     let active = true;

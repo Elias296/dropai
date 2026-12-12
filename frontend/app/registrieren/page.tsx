@@ -18,16 +18,17 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<"confirm" | "pending" | null>(null);
 
-  if (!supabase) {
+  const client = supabase;
+  if (!client) {
     return <AuthCard title="Registrieren" description="Registrierung ist in dieser lokalen Version nicht eingerichtet." />;
   }
 
-  async function submit(e: FormEvent) {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (password.length < 8) return setError("Das Passwort braucht mindestens 8 Zeichen.");
     setBusy(true);
     setError("");
-    const { data, error } = await supabase!.auth.signUp({
+    const { data, error } = await client.auth.signUp({
       email,
       password,
       options: {
@@ -38,7 +39,7 @@ export default function RegisterPage() {
     setBusy(false);
     if (error) return setError(authErrorText(error.message));
     setDone(data.session ? "pending" : "confirm");
-  }
+  };
 
   if (done) {
     return (

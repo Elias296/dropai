@@ -8,30 +8,29 @@ import { AuthCard } from "@/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authErrorText, supabase, useAuth } from "@/lib/auth";
+import { authErrorText, supabase } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { reload } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (!supabase) {
+  const client = supabase;
+  if (!client) {
     return <AuthCard title="Anmelden" description="Login ist in dieser lokalen Version nicht eingerichtet. Das Dashboard ist ohne Anmeldung nutzbar." />;
   }
 
-  async function submit(e: FormEvent) {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const { error } = await supabase!.auth.signInWithPassword({ email, password });
+    const { error } = await client.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) return setError(authErrorText(error.message));
-    await reload();
     router.replace("/");
-  }
+  };
 
   return (
     <AuthCard title="Anmelden" description="Melde dich mit deinem freigegebenen Konto an.">
