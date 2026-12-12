@@ -32,7 +32,9 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="DropAI", version="0.1.0", lifespan=lifespan,
               description="Lokales, freigabepflichtiges KI-Dropshipping-System")
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()], allow_credentials=False,
-                   allow_methods=["*"], allow_headers=["*"])
+                   allow_methods=["*"], allow_headers=["*"],
+                   # The GitHub Pages site calls this backend on localhost; browsers check that first.
+                   allow_private_network=True)
 app.mount("/media", StaticFiles(directory=str(settings.media_dir)), name="media")
 app.include_router(core.router, dependencies=[Depends(require_token)])
 app.include_router(business.router, dependencies=[Depends(require_token)])

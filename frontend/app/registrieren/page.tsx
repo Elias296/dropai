@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { AuthCard } from "@/components/auth-gate";
+import { VerifyCodeForm } from "@/components/verify-code";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,16 +42,17 @@ export default function RegisterPage() {
     setDone(data.session ? "pending" : "confirm");
   };
 
-  if (done) {
+  if (done === "confirm") {
     return (
-      <AuthCard
-        title="Registrierung eingegangen"
-        description={
-          done === "confirm"
-            ? "Wir haben dir eine E-Mail geschickt. Bestätige deine Adresse über den Link. Danach prüft der Betreiber deinen Zugang."
-            : "Der Betreiber prüft jetzt deinen Zugang. Du kannst dich anmelden und den Status sehen."
-        }
-      >
+      <AuthCard title="E-Mail bestätigen" description="Gib den Code ein. Danach prüft der Betreiber deinen Zugang.">
+        <VerifyCodeForm email={email} />
+      </AuthCard>
+    );
+  }
+
+  if (done === "pending") {
+    return (
+      <AuthCard title="Registrierung eingegangen" description="Der Betreiber prüft jetzt deinen Zugang. Du kannst dich anmelden und den Status sehen.">
         <Button asChild className="w-full"><Link href="/login">Zur Anmeldung</Link></Button>
       </AuthCard>
     );

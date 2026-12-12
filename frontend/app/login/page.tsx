@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { AuthCard } from "@/components/auth-gate";
+import { VerifyCodeForm } from "@/components/verify-code";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [needsCode, setNeedsCode] = useState(false);
 
   const client = supabase;
   if (!client) {
@@ -28,9 +30,21 @@ export default function LoginPage() {
     setError("");
     const { error } = await client.auth.signInWithPassword({ email, password });
     setBusy(false);
+    if (error?.message.toLowerCase().includes("email not confirmed")) {
+      await client.auth.resend({ type: "signup", email });
+      return setNeedsCode(true);
+    }
     if (error) return setError(authErrorText(error.message));
     router.replace("/");
   };
+
+  if (needsCode) {
+    return (
+      <AuthCard title="E-Mail bestätigen" description="Deine Adresse ist noch nicht bestätigt.">
+        <VerifyCodeForm email={email} />
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard title="Anmelden" description="Melde dich mit deinem freigegebenen Konto an.">
