@@ -511,12 +511,14 @@ def customers(session: Session = Depends(get_session)):
 def anonymize_customer(cid: int, session: Session = Depends(get_session)):
     """GDPR erasure: anonymise personal data, keep order amounts for bookkeeping (§147 AO)."""
     c = get_or_404(session, Customer, cid)
+    original_email = c.email
     c.email, c.name = f"geloescht-{c.id}@anonym.invalid", "Gelöscht"
     for o in session.exec(select(Order).where(Order.customer_id == cid)).all():
         o.shipping_address = {"anonymised": True}
         session.add(o)
-    for t in session.exec(select(Ticket).where(Ticket.customer_email == c.email)).all():
+    for t in session.exec(select(Ticket).where(Ticket.customer_email == original_email)).all():
         t.customer_email, t.customer_name, t.message = c.email, c.name, "[gelöscht]"
+        t.thread, t.draft_reply = [], ""
         session.add(t)
     session.add(c)
     session.commit()

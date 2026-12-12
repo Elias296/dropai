@@ -216,6 +216,7 @@ def publish_post(session: Session, payload: dict, simulate: bool, cfg: dict) -> 
 @register_action("email.send_customer", "medium", "E-Mail an Kund:in senden")
 def send_customer_email(session: Session, payload: dict, simulate: bool, cfg: dict) -> dict:
     ticket = _get(session, Ticket, payload["ticket_id"]) if payload.get("ticket_id") else None
+    simulate = simulate or bool(ticket and ticket.is_simulated)
     to = payload.get("to") or (ticket.customer_email if ticket else "")
     subject = payload.get("subject") or (f"Re: {ticket.subject}" if ticket else "Deine Anfrage")
     body = payload.get("body") or (ticket.draft_reply if ticket else "")
@@ -242,6 +243,8 @@ def order_confirmation(session: Session, payload: dict, simulate: bool, cfg: dic
             + "\n".join(f"- {i.quantity}× {i.title}: {i.unit_price * i.quantity:.2f} €" for i in items)
             + f"\n\nGesamt: {order.total:.2f} € (inkl. USt., sofern ausgewiesen)\nVoraussichtliche Lieferzeit: {days}\n\n"
             "Die Sendungsnummer erhältst du, sobald dein Paket unterwegs ist.\n\nDein Kundenservice")
+    # Test orders (e.g. from a preview-shop checkout) never trigger a real email, whoever typed the address.
+    simulate = simulate or order.payment_status == "simulated"
     result = {"simulated": True, "to": payload["to"]} if simulate else \
         _wrap(lambda: mailer.send_email(session, payload["to"], f"Bestellbestätigung {order.number}", body))
     order.confirmation_sent = True

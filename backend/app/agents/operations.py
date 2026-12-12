@@ -259,6 +259,10 @@ def triage(ctx) -> dict:
         m = re.search(r"\bDA-\d{6}-\d{4}\b", t.message.upper())
         if m:
             order = session.exec(select(Order).where(Order.number == m.group(0))).first()
+            # Only use an order quoted by number if it belongs to the person writing; otherwise share no order facts.
+            owner = session.get(Customer, order.customer_id) if order and order.customer_id else None
+            if order and not (owner and t.customer_email and owner.email == t.customer_email.lower()):
+                order = None
         if not order and t.customer_email:
             cust = session.exec(select(Customer).where(Customer.email == t.customer_email.lower())).first()
             if cust:
